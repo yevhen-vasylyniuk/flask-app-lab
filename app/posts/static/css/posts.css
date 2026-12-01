@@ -93,3 +93,19 @@ a.post-tag:hover,
 [data-bs-theme="dark"] .delete-confirm {
   background: transparent;
 }
+
+/* Коментарі */
+.comment-bubble {
+  background: var(--bs-tertiary-bg);
+  border-radius: 0.9rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.comment-body {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.comment-reply {
+  margin-top: 0.75rem;
+}

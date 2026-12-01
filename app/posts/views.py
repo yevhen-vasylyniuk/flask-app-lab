@@ -1,18 +1,21 @@
+from datetime import datetime
+
 from flask import render_template, redirect, url_for, flash, request, current_app, abort
 from flask_login import current_user, login_required
 
 from app import db
 from app.media import save_image, delete_image, InvalidImage
-from app.permissions import can_edit_post
+from app.permissions import can_edit_post, can_edit_comment, can_delete_comment
 from app.sanitize import clean_html
 from . import post_bp
-from .forms import PostForm, ConfirmDeleteForm, CATEGORY_CHOICES
-from .models import Post, Tag
+from .forms import PostForm, ConfirmDeleteForm, CommentForm, CATEGORY_CHOICES
+from .models import Post, Tag, Comment
 
 
 @post_bp.context_processor
 def inject_helpers():
-    return {"category_names": dict(CATEGORY_CHOICES), "can_edit_post": can_edit_post}
+    return {"category_names": dict(CATEGORY_CHOICES), "can_edit_post": can_edit_post,
+            "can_edit_comment": can_edit_comment, "can_delete_comment": can_delete_comment}
 
 
 def fill_post(post, form):
@@ -92,7 +95,8 @@ def detail_post(id):
     # Прихований пост бачать лише автор та адміністратор
     if not post.is_active and not can_edit_post(post):
         abort(404)
-    return render_template("detail_post.html", title=post.title, post=post)
+    return render_template("detail_post.html", title=post.title, post=post,
+                           comment_form=CommentForm(), delete_form=ConfirmDeleteForm())
 
 
 @post_bp.route("/<int:id>/update", methods=["GET", "POST"])
@@ -135,3 +139,66 @@ def delete_post(id):
         return redirect(url_for("posts.get_posts"))
 
     return render_template("delete_confirm.html", title="Видалення поста", post=post, form=form)
+
+
+# --- Коментарі ---
+@post_bp.route("/<int:id>/comments", methods=["POST"])
+@login_required
+def add_comment(id):
+    post = db.get_or_404(Post, id)
+    if not post.is_active and not can_edit_post(post):
+        abort(404)
+    form = CommentForm()
+    if not form.validate_on_submit():
+        for error in form.body.errors:
+            flash(error, "danger")
+        return redirect(url_for("posts.detail_post", id=post.id, _anchor="comments"))
+
+    parent = None
+    if form.parent_id.data:
+        parent = db.session.get(Comment, int(form.parent_id.data)) if form.parent_id.data.isdigit() else None
+        if parent is None or parent.post_id != post.id:
+            abort(400)
+        parent = parent.parent or parent  # відповіді зберігаємо в межах одного рівня вкладеності
+
+    comment = Comment(body=form.body.data.strip(), post=post, user_id=current_user.id, parent=parent)
+    db.session.add(comment)
+    db.session.commit()
+    on_new_comment(comment)
+    flash("Коментар додано.", "success")
+    return redirect(url_for("posts.detail_post", id=post.id, _anchor=f"comment-{comment.id}"))
+
+
+@post_bp.route("/comments/<int:comment_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_comment(comment_id):
+    comment = db.get_or_404(Comment, comment_id)
+    if not can_edit_comment(comment):
+        abort(403)
+    form = CommentForm(obj=comment)
+    if form.validate_on_submit():
+        comment.body = form.body.data.strip()
+        comment.updated_at = datetime.now()
+        db.session.commit()
+        flash("Коментар оновлено.", "success")
+        return redirect(url_for("posts.detail_post", id=comment.post_id, _anchor=f"comment-{comment.id}"))
+    return render_template("edit_comment.html", title="Редагування коментаря", form=form, comment=comment)
+
+
+@post_bp.route("/comments/<int:comment_id>/delete", methods=["POST"])
+@login_required
+def delete_comment(comment_id):
+    comment = db.get_or_404(Comment, comment_id)
+    if not can_delete_comment(comment):
+        abort(403)
+    if not ConfirmDeleteForm().validate_on_submit():
+        abort(400)
+    post_id = comment.post_id
+    db.session.delete(comment)
+    db.session.commit()
+    flash("Коментар видалено.", "info")
+    return redirect(url_for("posts.detail_post", id=post_id, _anchor="comments"))
+
+
+def on_new_comment(comment):
+    """Точка розширення: сповіщення про новий коментар (реалізовано в модулі notifications)."""

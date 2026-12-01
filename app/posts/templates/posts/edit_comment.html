@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_field %}
+
+{% block content %}
+<section class="mx-auto" style="max-width: 640px;">
+  <a class="btn btn-link px-0 mb-3" href="{{ url_for('posts.detail_post', id=comment.post_id, _anchor='comment-' ~ comment.id) }}">&larr; До поста</a>
+  <h1 class="h3 mb-3">Редагування коментаря</h1>
+  <p class="text-muted">До поста «{{ comment.post.title }}»</p>
+  <form method="post" class="login-card" novalidate>
+    {{ form.hidden_tag() }}
+    {{ render_field(form.body) }}
+    {{ form.submit(class="btn btn-primary w-100", value="Зберегти") }}
+  </form>
+</section>
+{% endblock %}

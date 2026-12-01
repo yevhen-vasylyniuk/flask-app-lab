@@ -4,9 +4,10 @@ import bleach
 from flask_ckeditor import CKEditorField
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
-from wtforms import StringField, BooleanField, SelectField, SelectMultipleField, SelectChoice, SubmitField
+from wtforms import (StringField, BooleanField, SelectField, SelectMultipleField, SelectChoice, SubmitField,
+                     TextAreaField, HiddenField)
 from wtforms.fields import DateTimeLocalField
-from wtforms.validators import DataRequired, Length, ValidationError
+from wtforms.validators import DataRequired, Length, ValidationError, Optional
 
 from app import db
 from app.sanitize import clean_html
@@ -64,3 +65,12 @@ class PostForm(FlaskForm):
 class ConfirmDeleteForm(FlaskForm):
     """Форма підтвердження видалення (лише CSRF-токен і кнопка)."""
     submit = SubmitField("Так, видалити")
+
+
+class CommentForm(FlaskForm):
+    body = TextAreaField("Коментар", render_kw={"rows": 3}, validators=[
+        DataRequired(message="Коментар не може бути порожнім."),
+        Length(max=1000, message="Коментар має бути не довшим за 1000 символів."),
+    ])
+    parent_id = HiddenField(validators=[Optional()])  # id коментаря, на який відповідаємо
+    submit = SubmitField("Надіслати")

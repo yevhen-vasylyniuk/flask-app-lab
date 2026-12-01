@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app import db, bcrypt, login_manager
 
 if TYPE_CHECKING:
-    from app.posts.models import Post
+    from app.posts.models import Post, Comment
 
 ROLE_USER = "user"
 ROLE_ADMIN = "admin"
@@ -34,6 +34,7 @@ class User(db.Model, UserMixin):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     posts: Mapped[list["Post"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    comments: Mapped[list["Comment"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     # Один до одного: розширений профіль користувача
     profile: Mapped["Profile"] = relationship(back_populates="user", uselist=False,
                                               cascade="all, delete-orphan")

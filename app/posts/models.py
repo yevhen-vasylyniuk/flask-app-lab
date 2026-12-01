@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
 from flask import url_for
-from sqlalchemy import String, Text, DateTime, Enum, Boolean, ForeignKey, true
+from sqlalchemy import String, Text, DateTime, Enum, Boolean, ForeignKey, true, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
@@ -46,6 +46,14 @@ class Post(db.Model):
     tags: Mapped[list["Tag"]] = relationship(secondary=post_tags, back_populates="posts")
     # Зображення поста (шлях відносно MEDIA_FOLDER)
     image: Mapped[str | None] = mapped_column(String(200))
+    # Один до багатьох: коментарі видаляються разом з постом
+    comments: Mapped[list["Comment"]] = relationship(
+        back_populates="post", cascade="all, delete-orphan", order_by="Comment.created_at")
+
+    @property
+    def top_comments(self) -> list["Comment"]:
+        """Коментарі першого рівня (відповіді показуються під ними)."""
+        return [comment for comment in self.comments if comment.parent_id is None]
 
     @property
     def content_html(self):
@@ -70,3 +78,25 @@ class Tag(db.Model):
 
     def __repr__(self):
         return f"<Tag({self.name})>"
+
+
+class Comment(db.Model):
+    __tablename__ = "comments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime)
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # Вкладені коментарі: відповідь посилається на батьківський коментар
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("comments.id", ondelete="CASCADE"))
+
+    post: Mapped["Post"] = relationship(back_populates="comments")
+    user: Mapped["User"] = relationship(back_populates="comments")
+    parent: Mapped["Comment | None"] = relationship(back_populates="replies", remote_side=[id])
+    replies: Mapped[list["Comment"]] = relationship(
+        back_populates="parent", cascade="all, delete-orphan", order_by="Comment.created_at")
+
+    def __repr__(self):
+        return f"<Comment(id={self.id}, post_id={self.post_id})>"
