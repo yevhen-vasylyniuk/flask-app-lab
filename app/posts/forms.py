@@ -1,13 +1,15 @@
 from datetime import datetime
 
+import bleach
+from flask_ckeditor import CKEditorField
 from flask_wtf import FlaskForm
-from wtforms import (StringField, TextAreaField, BooleanField, SelectField, SelectMultipleField,
-                     SelectChoice, SubmitField)
+from flask_wtf.file import FileField, FileAllowed
+from wtforms import StringField, BooleanField, SelectField, SelectMultipleField, SelectChoice, SubmitField
 from wtforms.fields import DateTimeLocalField
-from wtforms.validators import DataRequired, Length
+from wtforms.validators import DataRequired, Length, ValidationError
 
 from app import db
-from app.users.models import User
+from app.sanitize import clean_html
 from .models import Tag
 
 CATEGORY_CHOICES = [
@@ -16,6 +18,8 @@ CATEGORY_CHOICES = [
     ("tech", "Технології"),
     ("other", "Інше"),
 ]
+
+IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"]
 
 
 class PostForm(FlaskForm):
@@ -26,11 +30,11 @@ class PostForm(FlaskForm):
             Length(max=150, message="Заголовок має бути не довшим за 150 символів."),
         ],
     )
-    content = TextAreaField(
-        "Текст поста",
-        render_kw={"rows": 6},
-        validators=[DataRequired(message="Напишіть текст поста.")],
-    )
+    # Візуальний редактор CKEditor: користувач форматує текст, а сервер очищує HTML
+    content = CKEditorField("Текст поста", validators=[DataRequired(message="Напишіть текст поста.")])
+    image = FileField("Зображення", validators=[
+        FileAllowed(IMAGE_EXTENSIONS, "Дозволені лише зображення: JPG, PNG, WEBP, GIF.")])
+    remove_image = BooleanField("Видалити поточне зображення")
     enabled = BooleanField("Показувати пост на сайті", default=True)
     publish_date = DateTimeLocalField(
         "Дата публікації",
@@ -43,17 +47,18 @@ class PostForm(FlaskForm):
         choices=[SelectChoice(value, label) for value, label in CATEGORY_CHOICES],
         validators=[DataRequired(message="Оберіть категорію.")],
     )
-    author_id = SelectField("Автор", coerce=int, validators=[DataRequired(message="Оберіть автора.")])
     tags = SelectMultipleField("Теги", coerce=int, render_kw={"size": 4})
     submit = SubmitField("Зберегти")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Список авторів завантажуємо з БД (синтаксис SQLAlchemy 2.0)
-        authors = db.session.scalars(db.select(User).order_by(User.id))
-        self.author_id.choices = [SelectChoice(user.id, user.username) for user in authors]
         tags = db.session.scalars(db.select(Tag).order_by(Tag.name))
         self.tags.choices = [SelectChoice(tag.id, tag.name) for tag in tags]
+
+    def validate_content(self, field):
+        # Після очищення від небезпечних тегів у пості має лишитися текст
+        if not bleach.clean(clean_html(field.data), tags=set(), strip=True).strip():
+            raise ValidationError("Напишіть текст поста.")
 
 
 class ConfirmDeleteForm(FlaskForm):

@@ -56,9 +56,31 @@
 }
 
 .post-content {
-  white-space: pre-line;
   font-size: 1.1rem;
   line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.post-content blockquote {
+  border-left: 4px solid var(--accent);
+  padding-left: 1rem;
+  color: var(--bs-secondary-color);
+}
+
+.post-detail-img {
+  width: 100%;
+  max-height: 460px;
+  object-fit: cover;
+}
+
+a.post-tag {
+  text-decoration: none;
+}
+
+a.post-tag:hover,
+.post-tag-active {
+  background: #4338ca;
+  color: #fff;
 }
 
 .delete-confirm {

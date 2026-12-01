@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
+from flask import url_for
 from sqlalchemy import String, Text, DateTime, Enum, Boolean, ForeignKey, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
+from app.sanitize import render_content
 
 if TYPE_CHECKING:
     from app.users.models import User
@@ -42,6 +44,17 @@ class Post(db.Model):
     user: Mapped["User"] = relationship(back_populates="posts")
     # Зв'язок "багато до багатьох" з тегами
     tags: Mapped[list["Tag"]] = relationship(secondary=post_tags, back_populates="posts")
+    # Зображення поста (шлях відносно MEDIA_FOLDER)
+    image: Mapped[str | None] = mapped_column(String(200))
+
+    @property
+    def content_html(self):
+        """Безпечний HTML вмісту поста (очищений від XSS)."""
+        return render_content(self.content)
+
+    @property
+    def image_url(self) -> str | None:
+        return url_for("media", filename=self.image) if self.image else None
 
     def __repr__(self):
         return f"<Post(title={self.title})>"
