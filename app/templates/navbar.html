@@ -49,7 +49,7 @@
              href="{{ url_for('notifications.index') }}" title="Сповіщення"
              data-unread-url="{{ url_for('api.unread_notifications') }}">
             <i class="bi bi-bell fs-5"></i>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge {% if not unread_notifications %}d-none{% endif %}">{{ unread_notifications }}</span>
+            <span class="position-absolute badge rounded-pill bg-danger notification-badge {% if not unread_notifications %}d-none{% endif %}">{{ unread_notifications }}</span>
           </a>
         </li>
         <li class="nav-item dropdown">

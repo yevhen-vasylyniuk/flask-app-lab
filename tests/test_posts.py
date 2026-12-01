@@ -131,9 +131,8 @@ class PostsTestCase(unittest.TestCase):
         self.client.post("/post/create", data=data, content_type="multipart/form-data")
         post = db.session.scalar(db.select(Post))
         self.assertTrue(post.image.startswith("posts/") and post.image.endswith(".jpg"))
-        response = self.client.get(f"/media/{post.image}")
-        self.assertEqual(response.status_code, 200)
-        with Image.open(io.BytesIO(response.data)) as saved:
+        with self.client.get(f"/media/{post.image}") as response, Image.open(io.BytesIO(response.data)) as saved:
+            self.assertEqual(response.status_code, 200)
             self.assertLessEqual(saved.width, 1200)  # Pillow зменшив зображення
 
     def test_fake_image_is_rejected(self):

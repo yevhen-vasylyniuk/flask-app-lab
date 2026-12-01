@@ -9,7 +9,7 @@ from flask_admin.theme import Bootstrap4Theme
 from flask_login import current_user
 from flask_wtf import FlaskForm
 from sqlalchemy import func
-from wtforms import SelectField
+from wtforms import SelectField, SelectChoice
 
 from app import db
 from app.notifications.models import Notification
@@ -59,7 +59,8 @@ class UserAdmin(SecureModelView):
     column_details_exclude_list = ("password",)
     form_columns = ("username", "email", "role")
     form_overrides = {"role": SelectField}
-    form_args = {"role": {"choices": [(ROLE_USER, "Користувач"), (ROLE_ADMIN, "Адміністратор")], "label": "Роль"}}
+    form_args = {"role": {"choices": [SelectChoice(ROLE_USER, "Користувач"), SelectChoice(ROLE_ADMIN, "Адміністратор")],
+                          "label": "Роль"}}
 
     def on_model_delete(self, model):
         if model == current_user:
@@ -83,7 +84,7 @@ class PostAdmin(SecureModelView):
     }
     form_columns = ("title", "content", "category", "is_active", "posted", "user", "tags")
     form_overrides = {"category": SelectField}
-    form_args = {"category": {"choices": CATEGORY_CHOICES}}
+    form_args = {"category": {"choices": [SelectChoice(value, label) for value, label in CATEGORY_CHOICES]}}
     form_widget_args = {"content": {"rows": 10}}
     column_choices = {"category": CATEGORY_CHOICES}
 
@@ -162,9 +163,9 @@ class DashboardView(AdminAccessMixin, AdminIndexView):
 def init_admin(app):
     admin = Admin(app, name="FlaskSocial Admin", index_view=DashboardView(name="Статистика"),
                   theme=Bootstrap4Theme(swatch=app.config.get("FLASK_ADMIN_SWATCH", "default"), fluid=True))
-    admin.add_view(UserAdmin(User, db.session, name="Користувачі"))
-    admin.add_view(PostAdmin(Post, db.session, name="Пости"))
-    admin.add_view(CommentAdmin(Comment, db.session, name="Коментарі"))
-    admin.add_view(TagAdmin(Tag, db.session, name="Теги"))
+    admin.add_view(UserAdmin(User, db, name="Користувачі"))
+    admin.add_view(PostAdmin(Post, db, name="Пости"))
+    admin.add_view(CommentAdmin(Comment, db, name="Коментарі"))
+    admin.add_view(TagAdmin(Tag, db, name="Теги"))
     admin.add_link(MenuLink(name="← На сайт", url="/post"))
     return admin

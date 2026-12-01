@@ -49,7 +49,7 @@
       </div>
       {% if not post.is_active %}<span class="badge text-bg-secondary align-self-start mb-1">Прихований</span>{% endif %}
       <h2 class="card-title h5"><a class="stretched-link text-reset text-decoration-none" href="{{ url_for('posts.detail_post', id=post.id) }}">{{ post.title }}</a></h2>
-      <p class="card-text text-muted small mb-2">{{ post.content | striptags | truncate(140) }}</p>
+      <p class="card-text text-muted small mb-2">{{ post.content | replace('</p>', '</p> ') | replace('<br>', ' ') | replace('</li>', '</li> ') | striptags | truncate(140) }}</p>
       <div class="mt-auto">
         {% if post.tags %}
           <div class="post-tags mb-2">

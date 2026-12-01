@@ -157,6 +157,12 @@ section {
 }
 
 /* Сповіщення */
+.notification-badge {
+  top: 2px;
+  right: -4px;
+  font-size: 0.65rem;
+}
+
 .notification-unread {
   background: rgba(43, 108, 176, 0.07);
 }

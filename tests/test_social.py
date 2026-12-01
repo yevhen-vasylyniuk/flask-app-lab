@@ -115,7 +115,7 @@ class SocialTestCase(unittest.TestCase):
         profile = self.carl.profile
         self.assertEqual((profile.full_name, profile.location), ("Карл", "Київ"))
         self.assertFalse(profile.email_notifications)
-        with Image.open(io.BytesIO(self.client.get(f"/media/{profile.avatar}").data)) as avatar:
+        with self.client.get(f"/media/{profile.avatar}") as response, Image.open(io.BytesIO(response.data)) as avatar:
             self.assertEqual(avatar.size, (256, 256))  # обрізано до квадрата
 
     def test_edit_profile_validation(self):

@@ -69,6 +69,7 @@ def create_app(config_name=None):
 
     app = Flask(__name__)
     app.config.from_object(config_map[config_name])
+    app.json.ensure_ascii = False  # кирилиця в JSON-відповідях API без \u-екранування
 
     db.init_app(app)
     migrate.init_app(app, db)
