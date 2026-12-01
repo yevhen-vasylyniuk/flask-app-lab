@@ -26,6 +26,33 @@ class Config:
     MAX_IMAGE_SIZE = 2 * 1024 * 1024        # 2 МБ на одне зображення
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024    # 5 МБ на весь запит
 
+    # Медіафайли соцмережі (аватари, зображення постів) — поза кодом, у папці media/
+    MEDIA_FOLDER = os.environ.get("MEDIA_FOLDER", os.path.join(BASE_DIR, "media"))
+    ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "gif"}
+
+    # Пагінація
+    POSTS_PER_PAGE = 6
+    USERS_PER_PAGE = 10
+    NOTIFICATIONS_PER_PAGE = 15
+
+    # Електронна пошта (Flask-Mail); параметри доступу — лише зі змінних середовища
+    MAIL_SERVER = os.environ.get("MAIL_SERVER", "localhost")
+    MAIL_PORT = int(os.environ.get("MAIL_PORT", 1025))
+    MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS") == "1"
+    MAIL_USE_SSL = os.environ.get("MAIL_USE_SSL") == "1"
+    MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
+    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
+    MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "Flask Social <noreply@flask-social.local>")
+    MAIL_LOG = os.path.join(BASE_DIR, "logs", "mail.log")
+
+    # Візуальний редактор CKEditor
+    CKEDITOR_PKG_TYPE = "standard"
+    CKEDITOR_LANGUAGE = "uk"
+    CKEDITOR_HEIGHT = 320
+
+    # Flask-Admin
+    FLASK_ADMIN_SWATCH = "cosmo"
+
 
 class DevelopmentConfig(Config):
     """Режим розробки: налагодження і локальна SQLite у папці instance."""
@@ -38,6 +65,8 @@ class TestingConfig(Config):
     TESTING = True
     WTF_CSRF_ENABLED = False
     BCRYPT_LOG_ROUNDS = 4  # швидше хешування в тестах
+    MAIL_SUPPRESS_SEND = True  # листи не надсилаються, а лише записуються
+    MEDIA_FOLDER = os.path.join(BASE_DIR, "instance", "test_media")
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 

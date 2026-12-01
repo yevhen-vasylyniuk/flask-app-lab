@@ -7,3 +7,4 @@ app/products/static/uploads/*
 !app/products/static/uploads/.gitkeep
 .env
 instance/
+media/

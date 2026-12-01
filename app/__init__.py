@@ -1,11 +1,14 @@
 import logging
 import os
 
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
 from flask_bcrypt import Bcrypt
+from flask_ckeditor import CKEditor
 from flask_login import LoginManager
+from flask_mail import Mail
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
@@ -27,6 +30,9 @@ db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
 bcrypt = Bcrypt()
 login_manager = LoginManager()
+mail = Mail()
+csrf = CSRFProtect()
+ckeditor = CKEditor()
 # Куди перенаправляти неавторизованих користувачів і з яким повідомленням
 login_manager.login_view = "users.login"
 login_manager.login_message = "Увійдіть, щоб переглянути цю сторінку."
@@ -55,7 +61,11 @@ def create_app(config_name=None):
     migrate.init_app(app, db)
     bcrypt.init_app(app)
     login_manager.init_app(app)
+    mail.init_app(app)
+    csrf.init_app(app)  # CSRF-захист для всіх POST-запитів, зокрема з fetch()
+    ckeditor.init_app(app)
     configure_contact_logger(app)
+    os.makedirs(app.config["MEDIA_FOLDER"], exist_ok=True)
 
     from .views import main_bp
     app.register_blueprint(main_bp)
@@ -69,8 +79,23 @@ def create_app(config_name=None):
     from .posts import post_bp
     app.register_blueprint(post_bp)
 
+    @app.route("/media/<path:filename>")
+    def media(filename):
+        """Віддає завантажені користувачами файли (аватари, зображення постів)."""
+        return send_from_directory(app.config["MEDIA_FOLDER"], filename)
+
     @app.errorhandler(404)
     def page_not_found(error):
         return render_template("404.html", title="Сторінку не знайдено"), 404
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        return render_template("error.html", title="Доступ заборонено", code=403,
+                               message="У вас немає прав на цю дію."), 403
+
+    @app.errorhandler(413)
+    def too_large(error):
+        return render_template("error.html", title="Завеликий файл", code=413,
+                               message="Файл перевищує допустимий розмір."), 413
 
     return app
