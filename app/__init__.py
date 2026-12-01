@@ -2,6 +2,7 @@ import logging
 import os
 
 from flask import Flask, render_template, send_from_directory
+from flask_babel import Babel
 from flask_bcrypt import Bcrypt
 from flask_ckeditor import CKEditor
 from flask_login import LoginManager
@@ -46,6 +47,7 @@ login_manager = LoginManager()
 mail = Mail()
 csrf = CSRFProtect()
 ckeditor = CKEditor()
+babel = Babel()  # локалізація інтерфейсу Flask-Admin українською
 # Куди перенаправляти неавторизованих користувачів і з яким повідомленням
 login_manager.login_view = "users.login"
 login_manager.login_message = "Увійдіть, щоб переглянути цю сторінку."
@@ -78,6 +80,7 @@ def create_app(config_name=None):
     mail.init_app(app)
     csrf.init_app(app)  # CSRF-захист для всіх POST-запитів, зокрема з fetch()
     ckeditor.init_app(app)
+    babel.init_app(app, default_locale="uk")
     configure_contact_logger(app)
     os.makedirs(app.config["MEDIA_FOLDER"], exist_ok=True)
 
