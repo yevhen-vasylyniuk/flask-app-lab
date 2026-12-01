@@ -1,4 +1,4 @@
-"""CLI-команди: flask make-admin <username>."""
+"""CLI-команди: flask make-admin <username>, flask seed-demo."""
 import click
 
 from app import db
@@ -17,3 +17,11 @@ def register_commands(app):
         user.role = ROLE_USER if revoke else ROLE_ADMIN
         db.session.commit()
         click.echo(f"{username}: роль {user.role}")
+
+    @app.cli.command("seed-demo")
+    def seed_demo_command():
+        """Наповнює базу демонстраційними користувачами, постами, коментарями та лайками."""
+        from app.demo import seed_demo, DEMO_PASSWORD
+        stats = seed_demo()
+        click.echo("Демо-дані додано: " + ", ".join(f"{key}={value}" for key, value in stats.items()))
+        click.echo(f"Пароль нових демо-користувачів: {DEMO_PASSWORD}")
