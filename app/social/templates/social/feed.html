@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination, avatar %}
+{% from "_social.html" import post_card, follow_button with context %}
+
+{% block css %}
+  <link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('social.static', filename='css/social.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="mb-0">Моя стрічка</h1>
+      <a class="btn btn-success" href="{{ url_for('posts.create_post') }}">+ Новий пост</a>
+    </div>
+    <div class="row g-4">
+      {% for post in pagination.items %}
+        <div class="col-md-6">{{ post_card(post) }}</div>
+      {% else %}
+        <div class="col-12">
+          <div class="alert alert-info">
+            У стрічці поки порожньо. Підпишіться на когось із <a href="{{ url_for('social.people') }}">користувачів</a>
+            або <a href="{{ url_for('posts.create_post') }}">напишіть свій перший пост</a>.
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {{ render_pagination(pagination, 'social.feed') }}
+  </div>
+
+  <aside class="col-lg-4">
+    <div class="card sidebar-card">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted mb-3">Кого почитати</h2>
+        {% for user in suggestions %}
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <a href="{{ url_for('social.profile', username=user.username) }}">{{ avatar(user, 40) }}</a>
+            <div class="flex-grow-1 min-w-0">
+              <a class="fw-semibold text-decoration-none d-block text-truncate" href="{{ url_for('social.profile', username=user.username) }}">{{ user.display_name }}</a>
+              <small class="text-muted">{{ user.followers | length }} підписників</small>
+            </div>
+            {{ follow_button(user, form, "btn-sm") }}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">Ви вже підписані на всіх 🎉</p>
+        {% endfor %}
+        <a class="small" href="{{ url_for('social.people') }}">Усі користувачі &rarr;</a>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

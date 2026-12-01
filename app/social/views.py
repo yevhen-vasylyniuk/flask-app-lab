@@ -1,13 +1,15 @@
 from flask import render_template, redirect, url_for, flash, request, current_app, abort
 from flask_login import login_required, current_user
+from sqlalchemy import or_, func
+from sqlalchemy.orm import selectinload, joinedload
 
 from app import db
 from app.media import save_image, delete_image, InvalidImage
-from app.posts.models import Post
-from app.users.models import User
+from app.posts.models import Post, Tag
+from app.users.models import User, Profile, follows
 from app.utils import redirect_back
 from . import social_bp
-from .forms import ProfileForm, EmptyForm
+from .forms import ProfileForm, EmptyForm, SearchForm
 
 
 def get_user_or_404(username: str) -> User:
@@ -106,3 +108,64 @@ def people():
     stmt = db.select(User).order_by(User.created_at.desc(), User.id.desc())
     pagination = db.paginate(stmt, per_page=current_app.config["USERS_PER_PAGE"])
     return render_template("social/people.html", title="Люди", pagination=pagination, form=EmptyForm())
+
+
+def post_list_options(stmt):
+    """Eager loading авторів, профілів і тегів — без проблеми N+1 у списках постів."""
+    return stmt.options(joinedload(Post.user).joinedload(User.profile), selectinload(Post.tags),
+                        selectinload(Post.comments))
+
+
+def suggested_users(limit=5):
+    """Рекомендації: найпопулярніші користувачі, на яких ще немає підписки."""
+    followers_count = (db.select(func.count()).select_from(follows)
+                       .where(follows.c.followed_id == User.id).scalar_subquery())
+    stmt = db.select(User).order_by(followers_count.desc(), User.id.desc()).limit(limit)
+    if current_user.is_authenticated:
+        followed_ids = db.select(follows.c.followed_id).where(follows.c.follower_id == current_user.id)
+        stmt = stmt.where(User.id != current_user.id, User.id.not_in(followed_ids))
+    return db.session.scalars(stmt).all()
+
+
+@social_bp.route("/feed")
+@login_required
+def feed():
+    """Персональна стрічка: пости тих, на кого підписаний користувач, і його власні."""
+    followed_ids = db.select(follows.c.followed_id).where(follows.c.follower_id == current_user.id)
+    stmt = (db.select(Post)
+            .where(Post.is_active, or_(Post.user_id.in_(followed_ids), Post.user_id == current_user.id))
+            .order_by(Post.posted.desc()))
+    pagination = db.paginate(post_list_options(stmt), per_page=current_app.config["POSTS_PER_PAGE"])
+    return render_template("social/feed.html", title="Стрічка", pagination=pagination,
+                           suggestions=suggested_users(), form=EmptyForm())
+
+
+@social_bp.route("/search")
+def search():
+    """Пошук публікацій (заголовок, текст, теги) або користувачів (ім'я, профіль)."""
+    form = SearchForm(request.args)
+    query = (form.q.data or "").strip()
+    kind = request.args.get("type", "posts")
+    if kind not in ("posts", "users"):
+        kind = "posts"
+
+    pagination = None
+    if query and form.validate():
+        pattern = f"%{query}%"  # параметр передається в SQL окремо — без SQL-ін'єкцій
+        if kind == "users":
+            stmt = (db.select(User).outerjoin(User.profile)
+                    .where(or_(User.username.ilike(pattern), Profile.full_name.ilike(pattern),
+                               Profile.bio.ilike(pattern)))
+                    .order_by(User.username))
+            per_page = current_app.config["USERS_PER_PAGE"]
+        else:
+            stmt = (db.select(Post)
+                    .where(Post.is_active, or_(Post.title.ilike(pattern), Post.content.ilike(pattern),
+                                               Post.tags.any(Tag.name.ilike(pattern))))
+                    .order_by(Post.posted.desc()))
+            stmt = post_list_options(stmt)
+            per_page = current_app.config["POSTS_PER_PAGE"]
+        pagination = db.paginate(stmt, per_page=per_page)
+
+    return render_template("social/search.html", title="Пошук", form=form, query=query, kind=kind,
+                           pagination=pagination, follow_form=EmptyForm())

@@ -19,3 +19,11 @@
 .profile-stats a:hover {
   color: var(--accent);
 }
+
+.sidebar-card {
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+  position: sticky;
+  top: 1rem;
+}

@@ -1,47 +1,66 @@
+{% from "_macros.html" import avatar %}
 <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
   <div class="container">
-    <a class="navbar-brand" href="{{ url_for('main.resume') }}">Василинюк Євген Вікторович</a>
+    <a class="navbar-brand fw-semibold" href="{{ url_for('social.feed') if current_user.is_authenticated else url_for('main.home') }}">
+      Flask<span class="text-primary">Social</span>
+    </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#mainNav" aria-controls="mainNav"
             aria-expanded="false" aria-label="Перемкнути меню">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'main.home' %}active{% endif %}"
-             href="{{ url_for('main.home') }}">Головна</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'main.resume' %}active{% endif %}"
-             href="{{ url_for('main.resume') }}">Резюме</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'main.contacts' %}active{% endif %}"
-             href="{{ url_for('main.contacts') }}">Контакти</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.blueprint == 'products' %}active{% endif %}"
-             href="{{ url_for('products.get_products') }}">Товари</a>
-        </li>
+      <ul class="navbar-nav me-auto">
+        {% if current_user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'social.feed' %}active{% endif %}"
+               href="{{ url_for('social.feed') }}">Стрічка</a>
+          </li>
+        {% endif %}
         <li class="nav-item">
           <a class="nav-link {% if request.blueprint == 'posts' %}active{% endif %}"
-             href="{{ url_for('posts.get_posts') }}">Пости</a>
+             href="{{ url_for('posts.get_posts') }}">Публікації</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint == 'social.people' %}active{% endif %}"
+          <a class="nav-link {% if request.endpoint in ('social.people', 'social.followers', 'social.following') %}active{% endif %}"
              href="{{ url_for('social.people') }}">Люди</a>
         </li>
-        {% if current_user.is_authenticated %}
-        <li class="nav-item">
-          <a class="nav-link {% if request.endpoint in ('users.account', 'social.profile') and (request.view_args or {}).get('username', current_user.username) == current_user.username %}active{% endif %}"
-             href="{{ url_for('social.profile', username=current_user.username) }}">Профіль ({{ current_user.username }})</a>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if request.blueprint in ('main', 'products') %}active{% endif %}"
+             href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Ще</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('main.home') }}">Головна</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.resume') }}">Резюме</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('main.contacts') }}">Контакти</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('products.get_products') }}">Товари</a></li>
+          </ul>
         </li>
-        <li class="nav-item">
-          <form method="post" action="{{ url_for('users.logout') }}" class="d-inline">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="nav-link btn btn-link">Вихід</button>
-          </form>
+      </ul>
+
+      <form class="d-flex my-2 my-lg-0 me-lg-3" role="search" method="get" action="{{ url_for('social.search') }}">
+        <input class="form-control form-control-sm" type="search" name="q" placeholder="Пошук…"
+               aria-label="Пошук" value="{{ request.args.get('q', '') if request.endpoint == 'social.search' else '' }}">
+      </form>
+
+      <ul class="navbar-nav align-items-lg-center">
+        {% if current_user.is_authenticated %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button"
+             data-bs-toggle="dropdown" aria-expanded="false">
+            {{ avatar(current_user, 28) }} <span>{{ current_user.username }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ url_for('social.profile', username=current_user.username) }}">Мій профіль</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('social.edit_profile') }}">Редагувати профіль</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('users.profile') }}">Кукі й тема</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{{ url_for('users.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="dropdown-item text-danger">Вихід</button>
+              </form>
+            </li>
+          </ul>
         </li>
         {% else %}
         <li class="nav-item">
