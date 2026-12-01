@@ -35,6 +35,8 @@ class User(db.Model, UserMixin):
 
     posts: Mapped[list["Post"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     comments: Mapped[list["Comment"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    liked_posts: Mapped[list["Post"]] = relationship(secondary="post_likes", back_populates="liked_by")
+    bookmarked_posts: Mapped[list["Post"]] = relationship(secondary="bookmarks", back_populates="bookmarked_by")
     # Один до одного: розширений профіль користувача
     profile: Mapped["Profile"] = relationship(back_populates="user", uselist=False,
                                               cascade="all, delete-orphan")
@@ -97,6 +99,19 @@ class User(db.Model, UserMixin):
             return False
         self.following.remove(user)
         return True
+
+    def to_dict(self) -> dict:
+        """Публічні дані користувача для REST API (без email і пароля)."""
+        return {
+            "username": self.username,
+            "name": self.display_name,
+            "bio": self.profile.bio if self.profile else None,
+            "avatar": self.avatar_url,
+            "posts": len(self.posts),
+            "followers": len(self.followers),
+            "following": len(self.following),
+            "url": url_for("social.profile", username=self.username),
+        }
 
     def __repr__(self) -> str:
         return f"User({self.username!r})"

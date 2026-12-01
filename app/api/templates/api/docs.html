@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block css %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css">
+{% endblock %}
+
+{% block content %}
+  <h1 class="mb-3">REST API</h1>
+  <p class="text-muted">Інтерактивна документація (Swagger UI). Запити POST/DELETE виконуються від імені користувача, що увійшов на сайт.</p>
+  <div id="swagger-ui" class="bg-white rounded-3"></div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script>
+    SwaggerUIBundle({
+      url: "{{ url_for('api.openapi_spec') }}",
+      dom_id: "#swagger-ui",
+      // Додаємо CSRF-токен до кожного запиту з документації
+      requestInterceptor: (request) => {
+        request.headers["X-CSRFToken"] = document.querySelector('meta[name="csrf-token"]').content;
+        return request;
+      },
+    });
+  </script>
+{% endblock %}

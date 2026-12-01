@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import avatar %}
+{% from "_social.html" import reactions with context %}
 
 {% macro comment_block(comment, is_reply=False) %}
   <div class="comment d-flex gap-2 {% if is_reply %}comment-reply{% endif %}" id="comment-{{ comment.id }}">
@@ -74,6 +75,8 @@
       {% endfor %}
     </div>
   {% endif %}
+
+  <div class="mb-4 post-detail-reactions">{{ reactions(post) }}</div>
 
   {% if can_edit_post(post) %}
     <div class="d-flex gap-2 mb-4">

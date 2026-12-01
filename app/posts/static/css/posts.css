@@ -109,3 +109,38 @@ a.post-tag:hover,
 .comment-reply {
   margin-top: 0.75rem;
 }
+
+/* Реакції: лайк, коментарі, обране */
+.btn-reaction {
+  --bs-btn-padding-x: 0.55rem;
+  --bs-btn-padding-y: 0.2rem;
+  --bs-btn-font-size: 0.9rem;
+  border: none;
+  border-radius: 999px;
+  color: var(--bs-secondary-color);
+}
+
+.btn-reaction:hover {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.btn-like.active {
+  color: #e0245e;
+}
+
+.btn-bookmark.active {
+  color: #f59f00;
+}
+
+.btn-reaction.pop .bi {
+  animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+  50% { transform: scale(1.35); }
+}
+
+.post-detail-reactions .btn-reaction {
+  --bs-btn-font-size: 1.05rem;
+}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination %}
+{% from "_social.html" import post_card with context %}
+
+{% block css %}
+  <link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">Обране</h1>
+<div class="row g-4">
+  {% for post in pagination.items %}
+    <div class="col-md-6 col-lg-4">{{ post_card(post) }}</div>
+  {% else %}
+    <p class="text-muted">Тут з'являться пости, які ви збережете кнопкою 🔖.</p>
+  {% endfor %}
+</div>
+{{ render_pagination(pagination, 'social.favorites') }}
+{% endblock %}

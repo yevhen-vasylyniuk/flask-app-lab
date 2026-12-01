@@ -5,7 +5,8 @@ from sqlalchemy.orm import selectinload, joinedload
 
 from app import db
 from app.media import save_image, delete_image, InvalidImage
-from app.posts.models import Post, Tag
+from app.notifications.service import notify_follow
+from app.posts.models import Post, Tag, bookmarks
 from app.users.models import User, Profile, follows
 from app.utils import redirect_back
 from . import social_bp
@@ -53,6 +54,7 @@ def follow(username):
         flash("Не можна підписатися на самого себе.", "warning")
     elif current_user.follow(user):
         db.session.commit()
+        notify_follow(user, current_user._get_current_object())
         flash(f"Ви підписалися на {user.username}.", "success")
     return redirect_back(url_for("social.profile", username=username))
 
@@ -113,7 +115,8 @@ def people():
 def post_list_options(stmt):
     """Eager loading авторів, профілів і тегів — без проблеми N+1 у списках постів."""
     return stmt.options(joinedload(Post.user).joinedload(User.profile), selectinload(Post.tags),
-                        selectinload(Post.comments))
+                        selectinload(Post.comments), selectinload(Post.liked_by),
+                        selectinload(Post.bookmarked_by))
 
 
 def suggested_users(limit=5):
@@ -169,3 +172,14 @@ def search():
 
     return render_template("social/search.html", title="Пошук", form=form, query=query, kind=kind,
                            pagination=pagination, follow_form=EmptyForm())
+
+
+@social_bp.route("/favorites")
+@login_required
+def favorites():
+    """Обране: пости, збережені користувачем, від нових закладок до старих."""
+    stmt = (db.select(Post).join(bookmarks, bookmarks.c.post_id == Post.id)
+            .where(bookmarks.c.user_id == current_user.id, Post.is_active)
+            .order_by(bookmarks.c.created_at.desc()))
+    pagination = db.paginate(post_list_options(stmt), per_page=current_app.config["POSTS_PER_PAGE"])
+    return render_template("social/favorites.html", title="Обране", pagination=pagination)

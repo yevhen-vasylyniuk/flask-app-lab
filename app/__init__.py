@@ -82,6 +82,9 @@ def create_app(config_name=None):
     from .social import social_bp
     app.register_blueprint(social_bp)
 
+    from .api import api_bp
+    app.register_blueprint(api_bp)
+
     @app.route("/media/<path:filename>")
     def media(filename):
         """Віддає завантажені користувачами файли (аватари, зображення постів)."""

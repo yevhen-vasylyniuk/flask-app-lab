@@ -29,7 +29,7 @@
       </div>
       <div class="d-flex flex-wrap gap-4 profile-stats">
         <span><strong>{{ pagination.total }}</strong> постів</span>
-        <a href="{{ url_for('social.followers', username=user.username) }}"><strong>{{ user.followers | length }}</strong> підписників</a>
+        <a href="{{ url_for('social.followers', username=user.username) }}"><strong data-followers-of="{{ user.username }}">{{ user.followers | length }}</strong> підписників</a>
         <a href="{{ url_for('social.following', username=user.username) }}"><strong>{{ user.following | length }}</strong> підписок</a>
       </div>
     </div>

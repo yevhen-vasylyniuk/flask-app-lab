@@ -5,6 +5,7 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.media import save_image, delete_image, InvalidImage
+from app.notifications.service import notify_comment
 from app.permissions import can_edit_post, can_edit_comment, can_delete_comment
 from app.sanitize import clean_html
 from . import post_bp
@@ -164,7 +165,7 @@ def add_comment(id):
     comment = Comment(body=form.body.data.strip(), post=post, user_id=current_user.id, parent=parent)
     db.session.add(comment)
     db.session.commit()
-    on_new_comment(comment)
+    notify_comment(comment)
     flash("Коментар додано.", "success")
     return redirect(url_for("posts.detail_post", id=post.id, _anchor=f"comment-{comment.id}"))
 
@@ -198,7 +199,3 @@ def delete_comment(comment_id):
     db.session.commit()
     flash("Коментар видалено.", "info")
     return redirect(url_for("posts.detail_post", id=post_id, _anchor="comments"))
-
-
-def on_new_comment(comment):
-    """Точка розширення: сповіщення про новий коментар (реалізовано в модулі notifications)."""

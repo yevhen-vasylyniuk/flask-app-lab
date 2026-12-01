@@ -27,6 +27,23 @@ post_tags = db.Table(
 )
 
 
+# Лайки: користувач ↔ пост («багато до багатьох»), час потрібен для статистики
+post_likes = db.Table(
+    "post_likes",
+    db.Column("user_id", db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("post_id", db.Integer, db.ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("created_at", db.DateTime, default=datetime.now, server_default=func.now()),
+)
+
+# Обране (закладки): користувач ↔ пост
+bookmarks = db.Table(
+    "bookmarks",
+    db.Column("user_id", db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("post_id", db.Integer, db.ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("created_at", db.DateTime, default=datetime.now, server_default=func.now()),
+)
+
+
 class Post(db.Model):
     __tablename__ = "posts"
 
@@ -49,6 +66,38 @@ class Post(db.Model):
     # Один до багатьох: коментарі видаляються разом з постом
     comments: Mapped[list["Comment"]] = relationship(
         back_populates="post", cascade="all, delete-orphan", order_by="Comment.created_at")
+
+    # Хто вподобав пост і хто додав його в обране
+    liked_by: Mapped[list["User"]] = relationship(secondary=post_likes, back_populates="liked_posts")
+    bookmarked_by: Mapped[list["User"]] = relationship(secondary=bookmarks, back_populates="bookmarked_posts")
+
+    @property
+    def likes_count(self) -> int:
+        return len(self.liked_by)
+
+    def is_liked_by(self, user) -> bool:
+        return getattr(user, "is_authenticated", False) and user in self.liked_by
+
+    def is_bookmarked_by(self, user) -> bool:
+        return getattr(user, "is_authenticated", False) and user in self.bookmarked_by
+
+    def to_dict(self, viewer=None) -> dict:
+        """Представлення поста для REST API (JSON)."""
+        return {
+            "id": self.id,
+            "title": self.title,
+            "content": str(self.content_html),
+            "category": self.category,
+            "posted": self.posted.isoformat(timespec="minutes"),
+            "image": self.image_url,
+            "author": self.user.username if self.user else None,
+            "tags": [tag.name for tag in self.tags],
+            "likes": self.likes_count,
+            "comments": len(self.comments),
+            "liked": self.is_liked_by(viewer) if viewer else False,
+            "bookmarked": self.is_bookmarked_by(viewer) if viewer else False,
+            "url": url_for("posts.detail_post", id=self.id),
+        }
 
     @property
     def top_comments(self) -> list["Comment"]:
