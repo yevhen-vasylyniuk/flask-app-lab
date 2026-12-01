@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import render_pagination %}
+{% from "_social.html" import user_row with context %}
+
+{% block content %}
+<section class="mx-auto" style="max-width: 720px;">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Люди</h1>
+    <span class="badge text-bg-primary fs-6">Усього: {{ pagination.total }}</span>
+  </div>
+  <div class="list-group">
+    {% for user in pagination.items %}
+      {{ user_row(user, form) }}
+    {% endfor %}
+  </div>
+  {{ render_pagination(pagination, 'social.people') }}
+</section>
+{% endblock %}

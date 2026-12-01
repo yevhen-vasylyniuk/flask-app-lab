@@ -28,10 +28,14 @@
           <a class="nav-link {% if request.blueprint == 'posts' %}active{% endif %}"
              href="{{ url_for('posts.get_posts') }}">Пости</a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'social.people' %}active{% endif %}"
+             href="{{ url_for('social.people') }}">Люди</a>
+        </li>
         {% if current_user.is_authenticated %}
         <li class="nav-item">
-          <a class="nav-link {% if request.endpoint in ('users.account', 'users.profile', 'users.users_list') %}active{% endif %}"
-             href="{{ url_for('users.account') }}">Профіль ({{ current_user.username }})</a>
+          <a class="nav-link {% if request.endpoint in ('users.account', 'social.profile') and (request.view_args or {}).get('username', current_user.username) == current_user.username %}active{% endif %}"
+             href="{{ url_for('social.profile', username=current_user.username) }}">Профіль ({{ current_user.username }})</a>
         </li>
         <li class="nav-item">
           <form method="post" action="{{ url_for('users.logout') }}" class="d-inline">

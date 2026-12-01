@@ -42,6 +42,7 @@ def register():
             email=form.email.data,
             password=User.hash_password(form.password.data),
         )
+        user.get_profile()  # порожній профіль створюється разом з акаунтом
         db.session.add(user)
         db.session.commit()
         flash(f"Акаунт {user.username} створено! Тепер можна увійти.", "success")

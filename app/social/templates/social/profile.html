@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, render_pagination %}
+{% from "_social.html" import follow_button, post_card with context %}
+
+{% block css %}
+  <link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('social.static', filename='css/social.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="profile-header card mb-4">
+  <div class="card-body d-flex flex-column flex-md-row gap-4 align-items-md-center">
+    {{ avatar(user, 120) }}
+    <div class="flex-grow-1">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h1 class="h3 mb-0">{{ user.display_name }}</h1>
+        {% if user.is_admin %}<span class="badge text-bg-danger">Адміністратор</span>{% endif %}
+      </div>
+      <div class="text-muted mb-2">@{{ user.username }}</div>
+      {% if user.profile and user.profile.bio %}
+        <p class="mb-2 profile-bio">{{ user.profile.bio }}</p>
+      {% endif %}
+      <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+        {% if user.profile and user.profile.location %}<span>📍 {{ user.profile.location }}</span>{% endif %}
+        {% if user.profile and user.profile.website %}
+          <a href="{{ user.profile.website }}" target="_blank" rel="noopener nofollow">🔗 {{ user.profile.website | replace('https://', '') | replace('http://', '') }}</a>
+        {% endif %}
+        {% if user.created_at %}<span>📅 З нами з {{ user.created_at.strftime("%d.%m.%Y") }}</span>{% endif %}
+      </div>
+      <div class="d-flex flex-wrap gap-4 profile-stats">
+        <span><strong>{{ pagination.total }}</strong> постів</span>
+        <a href="{{ url_for('social.followers', username=user.username) }}"><strong>{{ user.followers | length }}</strong> підписників</a>
+        <a href="{{ url_for('social.following', username=user.username) }}"><strong>{{ user.following | length }}</strong> підписок</a>
+      </div>
+    </div>
+    <div class="d-flex flex-column gap-2">
+      {% if current_user == user %}
+        <a class="btn btn-outline-primary" href="{{ url_for('social.edit_profile') }}">Редагувати профіль</a>
+        <a class="btn btn-success" href="{{ url_for('posts.create_post') }}">+ Новий пост</a>
+      {% else %}
+        {{ follow_button(user, form) }}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<h2 class="h4 mb-3">Публікації</h2>
+<div class="row g-4">
+  {% for post in pagination.items %}
+    <div class="col-md-6 col-lg-4">{{ post_card(post) }}</div>
+  {% else %}
+    <p class="text-muted">Публікацій поки немає.</p>
+  {% endfor %}
+</div>
+{{ render_pagination(pagination, 'social.profile', username=user.username) }}
+{% endblock %}

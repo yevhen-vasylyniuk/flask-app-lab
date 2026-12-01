@@ -137,3 +137,21 @@ section {
   h1 { font-size: 1.8rem; }
   .nav-pills { flex-wrap: wrap; }
 }
+/* Аватари користувачів */
+.avatar {
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatar-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2b6cb0, #6f42c1);
+  color: #fff;
+  font-weight: 600;
+}
+
+.min-w-0 {
+  min-width: 0;
+}

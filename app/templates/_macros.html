@@ -13,3 +13,44 @@
   {% endif %}
 </div>
 {% endmacro %}
+
+{# Аватар: фото з профілю або кружечок з першою літерою імені #}
+{% macro avatar(user, size=40) %}
+  {% if user and user.avatar_url %}
+    <img src="{{ user.avatar_url }}" alt="{{ user.username }}" class="avatar rounded-circle"
+         width="{{ size }}" height="{{ size }}">
+  {% else %}
+    <span class="avatar avatar-letter rounded-circle"
+          style="width: {{ size }}px; height: {{ size }}px; font-size: {{ (size * 0.45) | int }}px;">
+      {{- (user.username[0] if user else '?') | upper -}}
+    </span>
+  {% endif %}
+{% endmacro %}
+
+{# Навігація пагінації: зберігає параметри запиту (q, tag тощо) #}
+{% macro render_pagination(pagination, endpoint) %}
+  {% if pagination.pages > 1 %}
+    <nav aria-label="Сторінки" class="mt-4">
+      <ul class="pagination justify-content-center flex-wrap">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for(endpoint, page=pagination.prev_num, **kwargs) if pagination.has_prev else '#' }}">&laquo;</a>
+        </li>
+        {% for page in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+          {% if page %}
+            <li class="page-item {% if page == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for(endpoint, page=page, **kwargs) }}">{{ page }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for(endpoint, page=pagination.next_num, **kwargs) if pagination.has_next else '#' }}">&raquo;</a>
+        </li>
+      </ul>
+      <p class="text-center text-muted small mb-0">
+        Сторінка {{ pagination.page }} з {{ pagination.pages }} · усього {{ pagination.total }}
+      </p>
+    </nav>
+  {% endif %}
+{% endmacro %}

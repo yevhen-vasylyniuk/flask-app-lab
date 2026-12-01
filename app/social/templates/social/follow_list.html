@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_social.html" import user_row with context %}
+
+{% block content %}
+<section class="mx-auto" style="max-width: 720px;">
+  <a class="btn btn-link px-0 mb-2" href="{{ url_for('social.profile', username=user.username) }}">&larr; {{ user.display_name }}</a>
+  <h1 class="h3 mb-3">{{ heading }} <span class="text-muted fs-5">({{ users | length }})</span></h1>
+  <div class="list-group">
+    {% for item in users %}
+      {{ user_row(item, form) }}
+    {% else %}
+      <p class="text-muted">Список порожній.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
