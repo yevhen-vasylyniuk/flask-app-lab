@@ -62,6 +62,11 @@
             <li><a class="dropdown-item" href="{{ url_for('social.edit_profile') }}">Редагувати профіль</a></li>
             <li><a class="dropdown-item" href="{{ url_for('social.favorites') }}">Обране</a></li>
             <li><a class="dropdown-item" href="{{ url_for('users.profile') }}">Кукі й тема</a></li>
+            {% if current_user.is_admin %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin.index') }}"><i class="bi bi-speedometer2"></i> Адмін-панель</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('api.docs') }}"><i class="bi bi-braces"></i> REST API</a></li>
+            {% endif %}
             <li><hr class="dropdown-divider"></li>
             <li>
               <form method="post" action="{{ url_for('users.logout') }}">

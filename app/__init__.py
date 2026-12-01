@@ -88,6 +88,12 @@ def create_app(config_name=None):
     from .notifications import notifications_bp
     app.register_blueprint(notifications_bp)
 
+    from .admin import init_admin
+    init_admin(app)
+
+    from .commands import register_commands
+    register_commands(app)
+
     @app.route("/media/<path:filename>")
     def media(filename):
         """Віддає завантажені користувачами файли (аватари, зображення постів)."""
