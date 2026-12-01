@@ -113,6 +113,9 @@ class Post(db.Model):
     def image_url(self) -> str | None:
         return url_for("media", filename=self.image) if self.image else None
 
+    def __str__(self):
+        return self.title
+
     def __repr__(self):
         return f"<Post(title={self.title})>"
 
@@ -124,6 +127,9 @@ class Tag(db.Model):
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     # Зв'язок "багато до багатьох" з постами
     posts: Mapped[list["Post"]] = relationship(secondary=post_tags, back_populates="tags")
+
+    def __str__(self):
+        return self.name
 
     def __repr__(self):
         return f"<Tag({self.name})>"

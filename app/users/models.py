@@ -116,6 +116,9 @@ class User(db.Model, UserMixin):
             "url": url_for("social.profile", username=self.username),
         }
 
+    def __str__(self) -> str:
+        return self.username  # так користувач показується у списках адмінки
+
     def __repr__(self) -> str:
         return f"User({self.username!r})"
 
