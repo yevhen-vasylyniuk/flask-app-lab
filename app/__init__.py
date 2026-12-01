@@ -9,7 +9,8 @@ from flask_mail import Mail
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
-from sqlalchemy import MetaData
+from sqlalchemy import MetaData, event
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase
 
 from .config import config_map
@@ -27,6 +28,18 @@ class Base(DeclarativeBase):
 
 
 db = SQLAlchemy(model_class=Base)
+
+
+@event.listens_for(Engine, "connect")
+def sqlite_unicode_lower(dbapi_connection, connection_record):
+    """Вбудована lower() у SQLite змінює регістр лише латиниці.
+
+    ilike() компілюється в lower(x) LIKE lower(y), тож підміняємо lower() на Python-версію,
+    щоб пошук «коваль» знаходив «Коваль». Інші СКБД (PostgreSQL) не зачіпаємо.
+    """
+    if type(dbapi_connection).__module__.startswith("sqlite3"):
+        dbapi_connection.create_function("lower", 1, lambda value: value.lower() if isinstance(value, str) else value,
+                                         deterministic=True)
 migrate = Migrate()
 bcrypt = Bcrypt()
 login_manager = LoginManager()
