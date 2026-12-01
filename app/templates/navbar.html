@@ -44,6 +44,14 @@
 
       <ul class="navbar-nav align-items-lg-center">
         {% if current_user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link position-relative px-2 {% if request.blueprint == 'notifications' %}active{% endif %}"
+             href="{{ url_for('notifications.index') }}" title="Сповіщення"
+             data-unread-url="{{ url_for('api.unread_notifications') }}">
+            <i class="bi bi-bell fs-5"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge {% if not unread_notifications %}d-none{% endif %}">{{ unread_notifications }}</span>
+          </a>
+        </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button"
              data-bs-toggle="dropdown" aria-expanded="false">
@@ -52,6 +60,7 @@
           <ul class="dropdown-menu dropdown-menu-end">
             <li><a class="dropdown-item" href="{{ url_for('social.profile', username=current_user.username) }}">Мій профіль</a></li>
             <li><a class="dropdown-item" href="{{ url_for('social.edit_profile') }}">Редагувати профіль</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('social.favorites') }}">Обране</a></li>
             <li><a class="dropdown-item" href="{{ url_for('users.profile') }}">Кукі й тема</a></li>
             <li><hr class="dropdown-divider"></li>
             <li>

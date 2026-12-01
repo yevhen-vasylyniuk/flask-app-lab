@@ -1,0 +1,9 @@
+Привіт, {{ user.display_name }}!
+
+{{ comment.user.display_name }} {{ 'відповів(-ла) на ваш коментар' if is_reply else 'прокоментував(-ла) ваш пост' }} «{{ comment.post.title }}»:
+
+«{{ comment.body }}»
+
+Перейти до обговорення: {{ post_url }}
+
+Вимкнути листи можна в налаштуваннях профілю.

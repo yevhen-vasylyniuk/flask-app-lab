@@ -85,4 +85,22 @@
       button.disabled = false;
     }
   });
+
+  // Дзвіночок: кожні 30 с оновлюємо кількість непрочитаних сповіщень
+  const bell = document.querySelector("[data-unread-url]");
+  if (bell) {
+    const badge = bell.querySelector(".notification-badge");
+    const refresh = async () => {
+      try {
+        const response = await fetch(bell.dataset.unreadUrl, { headers: { Accept: "application/json" } });
+        if (!response.ok) return;
+        const { unread } = await response.json();
+        badge.textContent = unread;
+        badge.classList.toggle("d-none", unread === 0);
+      } catch {
+        // мережа недоступна — спробуємо наступного разу
+      }
+    };
+    setInterval(refresh, 30000);
+  }
 })();

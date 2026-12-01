@@ -1,0 +1,7 @@
+Привіт, {{ user.display_name }}!
+
+{{ actor.display_name }} (@{{ actor.username }}) підписався(-лась) на вас у FlaskSocial.
+
+Переглянути профіль: {{ profile_url }}
+
+Вимкнути листи можна в налаштуваннях профілю.

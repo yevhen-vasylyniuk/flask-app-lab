@@ -1,0 +1,10 @@
+<div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; color: #1f2937;">
+  <h2 style="color: #2b6cb0;">{{ 'Нова відповідь' if is_reply else 'Новий коментар' }} 💬</h2>
+  <p>Привіт, {{ user.display_name }}!</p>
+  <p><strong>{{ comment.user.display_name }}</strong>
+     {{ 'відповів(-ла) на ваш коментар' if is_reply else 'прокоментував(-ла) ваш пост' }}
+     «{{ comment.post.title }}»:</p>
+  <blockquote style="border-left: 4px solid #2b6cb0; margin: 0; padding: 8px 14px; background: #f3f6fb;">{{ comment.body }}</blockquote>
+  <p><a href="{{ post_url }}" style="background: #2b6cb0; color: #fff; padding: 10px 18px; border-radius: 6px; text-decoration: none;">Перейти до обговорення</a></p>
+  <p style="color: #6b7280; font-size: 12px;">Вимкнути листи можна в налаштуваннях профілю.</p>
+</div>

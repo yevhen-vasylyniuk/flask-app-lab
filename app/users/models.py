@@ -10,6 +10,7 @@ from app import db, bcrypt, login_manager
 
 if TYPE_CHECKING:
     from app.posts.models import Post, Comment
+    from app.notifications.models import Notification
 
 ROLE_USER = "user"
 ROLE_ADMIN = "admin"
@@ -37,6 +38,8 @@ class User(db.Model, UserMixin):
     comments: Mapped[list["Comment"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     liked_posts: Mapped[list["Post"]] = relationship(secondary="post_likes", back_populates="liked_by")
     bookmarked_posts: Mapped[list["Post"]] = relationship(secondary="bookmarks", back_populates="bookmarked_by")
+    notifications: Mapped[list["Notification"]] = relationship(
+        foreign_keys="Notification.user_id", back_populates="user", cascade="all, delete-orphan")
     # Один до одного: розширений профіль користувача
     profile: Mapped["Profile"] = relationship(back_populates="user", uselist=False,
                                               cascade="all, delete-orphan")

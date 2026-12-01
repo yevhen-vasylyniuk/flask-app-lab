@@ -138,6 +138,17 @@ def unfollow_user(username):
     return jsonify({"following": False, "followers": len(user.followers)})
 
 
+# --- Сповіщення ---
+@api_bp.get("/notifications/unread")
+@api_login_required
+def unread_notifications():
+    """Лічильник для дзвіночка: сторінка періодично оновлює його без перезавантаження."""
+    from app.notifications.models import Notification
+    count = db.session.scalar(db.select(db.func.count(Notification.id)).where(
+        Notification.user_id == current_user.id, Notification.is_read.is_(False)))
+    return jsonify({"unread": count})
+
+
 # --- Документація ---
 @api_bp.get("/openapi.json")
 def openapi_spec():
